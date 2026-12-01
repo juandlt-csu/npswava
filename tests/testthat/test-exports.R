@@ -8,10 +8,9 @@ test_that("the package exports its retrieval and analysis functions", {
                 "get_aoi_source", "make_ym", "calc_water_year",
                 "baseflow_eckhardt", "select_cfs_deep_dive",
                 "calc_monthly_proportions", "calc_snow_drought_season",
-                "delineate_streamlines", "extract_mainstem_path",
-                "extract_stream_profile", "project_visitation",
-                "linear_trend", "annual_growth_rate", "gam_logistic",
-                "arima_climate", "fisichelli")
+                "delineate_streamlines", "project_visitation",
+                "linear_trend_vis", "annual_growth_rate_vis", "gam_logistic_vis",
+                "arima_climate_vis", "fisichelli_vis")
   expect_true(all(expected %in% exports))
 })
 

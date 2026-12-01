@@ -240,13 +240,13 @@ vis_disaggregate_monthly <- function(min_date, annual_hist_visitors, annual_enve
 #' extrapolates using prediction intervals for the low and high bounds. There
 #' is no population cap, so a linear extrapolation eventually gives implausible
 #' values over long horizons. It suits shorter horizons, or a baseline to check
-#' [gam_logistic()] against.
+#' [gam_logistic_vis()] against.
 #'
 #' @details
 #' This has not been checked against live data yet (playground PR #165 asks
 #' for that review). Test it on a known case before using it in a report.
 #'
-#' @inheritParams gam_logistic
+#' @inheritParams gam_logistic_vis
 #' @param climate_vars Character vector or `NULL`. Monthly climate columns to
 #'   add as linear predictors, aggregated to annual with `climate_agg_fun`.
 #'   * A character vector, e.g. `"tmean_F"`: the model has `year` and these
@@ -264,12 +264,12 @@ vis_disaggregate_monthly <- function(min_date, annual_hist_visitors, annual_enve
 #'
 #' @return A list with `result`, `annual`, `monthly` (if `output_resolution`
 #'   is `"monthly"`), `monthly_proportions` and `monthly_proportions_summary`
-#'   (if `summary_years` is supplied), as in [gam_logistic()], and `lm_model`,
+#'   (if `summary_years` is supplied), as in [gam_logistic_vis()], and `lm_model`,
 #'   the fitted model.
 #' @export
 #' @seealso [project_visitation()] to choose a method by name, and
-#'   [annual_growth_rate()], [gam_logistic()], [arima_climate()] and
-#'   [fisichelli()] for the other methods.
+#'   [annual_growth_rate_vis()], [gam_logistic_vis()], [arima_climate_vis()] and
+#'   [fisichelli_vis()] for the other methods.
 #' @examples
 #' # Monthly visitation to 2024, and one made-up climate future to 2060
 #' ym <- seq(as.Date("1990-01-01"), as.Date("2060-12-01"), by = "month")
@@ -288,11 +288,11 @@ vis_disaggregate_monthly <- function(min_date, annual_hist_visitors, annual_enve
 #'   )
 #' )
 #'
-#' vis_proj <- linear_trend(vis_clim, visitor_col = "visitors",
+#' vis_proj <- linear_trend_vis(vis_clim, visitor_col = "visitors",
 #'                          obs_cutoff_year = 2025, future_end_year = 2060)
 #' utils::tail(vis_proj$annual)
 
-linear_trend <- function(df,
+linear_trend_vis <- function(df,
                          visitor_col,
                          climate_vars = NULL,
                          date_col = "ym",
@@ -412,7 +412,7 @@ linear_trend <- function(df,
 #' for that review). It takes the same `df` as the other methods so it can be
 #' used through [project_visitation()], but climate columns aren't used.
 #'
-#' @inheritParams gam_logistic
+#' @inheritParams gam_logistic_vis
 #' @param growth_rate_mid Number. The fractional annual growth rate of the
 #'   central projection, e.g. `0.05` for 5 percent a year. Required, because no
 #'   default suits a park-specific assumption like this.
@@ -437,12 +437,12 @@ linear_trend <- function(df,
 #'
 #' @return A list with `result`, `annual`, `monthly` (if `output_resolution`
 #'   is `"monthly"`), `monthly_proportions` and `monthly_proportions_summary`
-#'   (if `summary_years` is supplied), as in [gam_logistic()], and
+#'   (if `summary_years` is supplied), as in [gam_logistic_vis()], and
 #'   `growth_rates` (the low, mid and high rates used), `base_year` and
 #'   `base_visitors` (the compounding base used).
 #' @export
 #' @seealso [project_visitation()] to choose a method by name, and
-#'   [linear_trend()], [gam_logistic()], [arima_climate()] and [fisichelli()]
+#'   [linear_trend_vis()], [gam_logistic_vis()], [arima_climate_vis()] and [fisichelli_vis()]
 #'   for the other methods.
 #' @examples
 #' # Monthly visitation to 2024, and one made-up climate future to 2060
@@ -462,7 +462,7 @@ linear_trend <- function(df,
 #'   )
 #' )
 #'
-#' vis_proj <- annual_growth_rate(vis_clim, visitor_col = "visitors",
+#' vis_proj <- annual_growth_rate_vis(vis_clim, visitor_col = "visitors",
 #'                                growth_rate_mid = 0.05,
 #'                                growth_rate_low = 0.03,
 #'                                growth_rate_high = 0.07,
@@ -471,7 +471,7 @@ linear_trend <- function(df,
 #' vis_proj$growth_rates
 #' utils::tail(vis_proj$annual)
 
-annual_growth_rate <- function(df,
+annual_growth_rate_vis <- function(df,
                                visitor_col,
                                date_col = "ym",
                                scenario_col = "CF",
@@ -489,7 +489,7 @@ annual_growth_rate <- function(df,
                                summary_years = list(historical = 1980:2012, future = 2035:2064)) {
 
   if (missing(growth_rate_mid) || is.null(growth_rate_mid)) {
-    stop("annual_growth_rate(): `growth_rate_mid` is required (e.g. 0.05 for 5%/year growth).")
+    stop("annual_growth_rate_vis(): `growth_rate_mid` is required (e.g. 0.05 for 5%/year growth).")
   }
   if (is.null(growth_rate_low))  growth_rate_low  <- growth_rate_mid
   if (is.null(growth_rate_high)) growth_rate_high <- growth_rate_mid
@@ -511,7 +511,7 @@ annual_growth_rate <- function(df,
     tidyr::drop_na(.visitors, year)
 
   if (nrow(fit_dat) == 0) {
-    stop("annual_growth_rate(): no valid (non-NA, non-excluded) annual historical ",
+    stop("annual_growth_rate_vis(): no valid (non-NA, non-excluded) annual historical ",
          "observations available to use as a compounding base -- check `df` for years ",
          "with no visitor data.")
   }
@@ -521,7 +521,7 @@ annual_growth_rate <- function(df,
   } else {
     base_row <- fit_dat |> dplyr::filter(year == base_year)
     if (nrow(base_row) == 0) {
-      stop("annual_growth_rate(): `base_year` = ", base_year, " has no valid annual ",
+      stop("annual_growth_rate_vis(): `base_year` = ", base_year, " has no valid annual ",
            "historical visitation in `df` (after removing NA/excluded years).")
     }
   }
@@ -529,7 +529,7 @@ annual_growth_rate <- function(df,
   base_visitors  <- base_row$.visitors[1]
 
   if (base_year_used >= future_end_year) {
-    stop("annual_growth_rate(): the compounding base year (", base_year_used, ") is not ",
+    stop("annual_growth_rate_vis(): the compounding base year (", base_year_used, ") is not ",
          "before `future_end_year` (", future_end_year, ") -- `", base_year_used + 1, ":",
          future_end_year, "` would produce a descending/invalid sequence. Check `base_year` ",
          "and `future_end_year`.")
@@ -723,8 +723,8 @@ annual_growth_rate <- function(df,
 #'   * `proj_period_summary`: the mean, maximum and minimum in `proj_period`.
 #' @export
 #' @seealso [project_visitation()] to choose a method by name, and
-#'   [linear_trend()], [annual_growth_rate()], [arima_climate()] and
-#'   [fisichelli()] for the other methods.
+#'   [linear_trend_vis()], [annual_growth_rate_vis()], [arima_climate_vis()] and
+#'   [fisichelli_vis()] for the other methods.
 #' @examples
 #' # Monthly visitation to 2024, and one made-up climate future to 2060
 #' ym <- seq(as.Date("1990-01-01"), as.Date("2060-12-01"), by = "month")
@@ -743,13 +743,13 @@ annual_growth_rate <- function(df,
 #'   )
 #' )
 #'
-#' vis_proj <- gam_logistic(vis_clim, visitor_col = "visitors",
+#' vis_proj <- gam_logistic_vis(vis_clim, visitor_col = "visitors",
 #'                          climate_vars = "tmean_F", obs_cutoff_year = 2025,
 #'                          future_end_year = 2060)
 #' vis_proj$K_mid
 #' utils::tail(vis_proj$annual)
 
-gam_logistic <- function(df,
+gam_logistic_vis <- function(df,
                          visitor_col,
                          climate_vars = NULL,
                          date_col = "ym",
@@ -776,7 +776,7 @@ gam_logistic <- function(df,
 
   output_resolution <- match.arg(output_resolution)
   if (!(isTRUE(smooth_terms) || isFALSE(smooth_terms) || identical(smooth_terms, "auto"))) {
-    stop("gam_logistic(): `smooth_terms` must be TRUE, FALSE, or \"auto\" (got: ",
+    stop("gam_logistic_vis(): `smooth_terms` must be TRUE, FALSE, or \"auto\" (got: ",
          paste(smooth_terms, collapse = ", "), ").")
   }
   prep <- vis_prep_input(df, date_col, visitor_col, climate_vars, scenario_col,
@@ -816,7 +816,7 @@ gam_logistic <- function(df,
     tidyr::drop_na(.visitors, year)
   
   if (nrow(vis_an_fit) < 3) {
-    stop("gam_logistic(): fewer than 3 valid annual observations available for the ",
+    stop("gam_logistic_vis(): fewer than 3 valid annual observations available for the ",
          "logistic fit after removing NA and excluded years. Check `df` for years with ",
          "no visitor data (a fully-NA/zero year collapses to NA after annual aggregation).")
   }
@@ -946,7 +946,7 @@ gam_logistic <- function(df,
   # into the GAM (which the GAM is free to override via the climate terms).
   fit_proj_logistic <- function(y_var, dat, K) {
     if (max(y_var, na.rm = TRUE) > K) {
-      warning("gam_logistic(): the GAM's climate-driven projection exceeds the population ",
+      warning("gam_logistic_vis(): the GAM's climate-driven projection exceeds the population ",
               "ceiling (K = ", round(K), ") for at least one year -- the smoothed logistic ",
               "curve will saturate at K rather than following the raw GAM values. Consider ",
               "raising growth_pct/high_pct if this isn't intended, or check the climate ",
@@ -963,7 +963,7 @@ gam_logistic <- function(df,
     dplyr::distinct(year, vis_yearly_mean, vis_yearly_max, vis_yearly_min)
   
   if (nrow(annual_envelope) == 0) {
-    stop("gam_logistic(): no future climate-scenario rows found in `df` (rows where ",
+    stop("gam_logistic_vis(): no future climate-scenario rows found in `df` (rows where ",
          "df[[scenario_col]] != historical_label). This commonly happens when `df` is ",
          "built by left_join()-ing a climate table ONTO a visitation table -- if the ",
          "visitation table only has historical months, future rows get dropped by the ",
@@ -1037,7 +1037,7 @@ gam_logistic <- function(df,
 #' external regressors. It needs the forecast package, which is only suggested
 #' by npswava.
 #'
-#' Unlike [gam_logistic()] and [linear_trend()], `exclude_years` only affects
+#' Unlike [gam_logistic_vis()] and [linear_trend_vis()], `exclude_years` only affects
 #' the monthly proportions here, not the ARIMA fit. `auto.arima()`'s order
 #' selection isn't reliably robust to internal missing values, so a gap for an
 #' excluded year is more likely to break the fit than help it. Filter `df`
@@ -1047,7 +1047,7 @@ gam_logistic <- function(df,
 #' This has not been checked against live data yet (playground PR #165 asks
 #' for that review). Test it on a known case before using it in a report.
 #'
-#' @inheritParams gam_logistic
+#' @inheritParams gam_logistic_vis
 #' @param climate_vars Character vector or `NULL`. Monthly climate columns to
 #'   use as external regressors, aggregated to annual with `climate_agg_fun`.
 #'   * A character vector, e.g. `"tmean_F"`: one forecast per future scenario
@@ -1064,12 +1064,12 @@ gam_logistic <- function(df,
 #'
 #' @return A list with `result`, `annual`, `monthly` (if `output_resolution`
 #'   is `"monthly"`), `monthly_proportions` and `monthly_proportions_summary`
-#'   (if `summary_years` is supplied), as in [gam_logistic()], and
+#'   (if `summary_years` is supplied), as in [gam_logistic_vis()], and
 #'   `arima_model`, the fitted model.
 #' @export
 #' @seealso [project_visitation()] to choose a method by name, and
-#'   [linear_trend()], [annual_growth_rate()], [gam_logistic()] and
-#'   [fisichelli()] for the other methods.
+#'   [linear_trend_vis()], [annual_growth_rate_vis()], [gam_logistic_vis()] and
+#'   [fisichelli_vis()] for the other methods.
 #' @examplesIf requireNamespace("forecast", quietly = TRUE)
 #' # Monthly visitation to 2024, and one made-up climate future to 2060
 #' ym <- seq(as.Date("1990-01-01"), as.Date("2060-12-01"), by = "month")
@@ -1088,12 +1088,12 @@ gam_logistic <- function(df,
 #'   )
 #' )
 #'
-#' vis_proj <- arima_climate(vis_clim, visitor_col = "visitors",
+#' vis_proj <- arima_climate_vis(vis_clim, visitor_col = "visitors",
 #'                           obs_cutoff_year = 2025, future_end_year = 2060)
 #' vis_proj$arima_model
 #' utils::tail(vis_proj$annual)
 
-arima_climate <- function(df,
+arima_climate_vis <- function(df,
                           visitor_col,
                           climate_vars = NULL,
                           date_col = "ym",
@@ -1111,7 +1111,7 @@ arima_climate <- function(df,
                           summary_years = list(historical = 1980:2012, future = 2035:2064)) {
   
   if (!requireNamespace("forecast", quietly = TRUE)) {
-    stop("arima_climate() requires the {forecast} package. Install it with ",
+    stop("arima_climate_vis() requires the {forecast} package. Install it with ",
          "install.packages('forecast').")
   }
   
@@ -1227,7 +1227,7 @@ arima_climate <- function(df,
 #' monthly climatology forward unchanged, keeping the seasonal pattern with no
 #' climate effect.
 #'
-#' It differs from [gam_logistic()], [linear_trend()] and [arima_climate()] in
+#' It differs from [gam_logistic_vis()], [linear_trend_vis()] and [arima_climate_vis()] in
 #' two ways:
 #' 1. There is no year-over-year growth term. The model relates monthly
 #'    temperature to monthly visitation, so any long-term growth has to be
@@ -1255,7 +1255,7 @@ arima_climate <- function(df,
 #' Protected area tourism in a changing climate: will visitation at US national
 #' parks warm up or overheat? *PLoS ONE*.
 #'
-#' @inheritParams gam_logistic
+#' @inheritParams gam_logistic_vis
 #' @param temp_var String. The single monthly temperature column to use as the
 #'   predictor. Required.
 #' @param degree_max Integer. The highest polynomial degree to try, as well as
@@ -1280,7 +1280,7 @@ arima_climate <- function(df,
 #'
 #' @return A list with `result`, `annual`, `monthly` (if `output_resolution`
 #'   is `"monthly"`) and `monthly_proportions_summary` (if `summary_years` is
-#'   supplied), as in [gam_logistic()], and:
+#'   supplied), as in [gam_logistic_vis()], and:
 #'   * `monthly_climatology`: the 12-row table the model is trained on.
 #'   * `temp_model`, `model_name`: the chosen lm fit and its name (`"null"`,
 #'     `"linear"`, `"quadratic"` or `"cubic"`).
@@ -1289,8 +1289,8 @@ arima_climate <- function(df,
 #'   * `visit_cap_upper`, `visit_cap_mid`, `visit_cap_lower`: the ceilings.
 #' @export
 #' @seealso [project_visitation()] to choose a method by name, and
-#'   [linear_trend()], [annual_growth_rate()], [gam_logistic()] and
-#'   [arima_climate()] for the other methods.
+#'   [linear_trend_vis()], [annual_growth_rate_vis()], [gam_logistic_vis()] and
+#'   [arima_climate_vis()] for the other methods.
 #' @examples
 #' # Monthly visitation to 2024, and one made-up climate future to 2060
 #' ym <- seq(as.Date("1990-01-01"), as.Date("2060-12-01"), by = "month")
@@ -1309,14 +1309,14 @@ arima_climate <- function(df,
 #'   )
 #' )
 #'
-#' vis_proj <- fisichelli(vis_clim, visitor_col = "visitors",
+#' vis_proj <- fisichelli_vis(vis_clim, visitor_col = "visitors",
 #'                        temp_var = "tmean_F", obs_cutoff_year = 2025,
 #'                        future_end_year = 2060)
 #' vis_proj$model_name
 #' vis_proj$temp_sensitive
 #' utils::tail(vis_proj$annual)
 
-fisichelli <- function(df,
+fisichelli_vis <- function(df,
                        visitor_col,
                        temp_var,
                        date_col = "ym",
@@ -1336,7 +1336,7 @@ fisichelli <- function(df,
                        summary_years = list(historical = 1980:2012, future = 2035:2064)) {
   
   if (length(temp_var) != 1) {
-    stop("fisichelli(): `temp_var` must name a single temperature column, not a vector.")
+    stop("fisichelli_vis(): `temp_var` must name a single temperature column, not a vector.")
   }
   
   # Runs `expr`, and on error re-throws with a stage label prefixed, so a
@@ -1344,7 +1344,7 @@ fisichelli <- function(df,
   # bubbling up from deep inside lm()/predict()/dplyr.
   run_stage <- function(label, expr) {
     tryCatch(expr, error = function(e) {
-      stop("fisichelli(): failed during '", label, "' -- ", conditionMessage(e), call. = FALSE)
+      stop("fisichelli_vis(): failed during '", label, "' -- ", conditionMessage(e), call. = FALSE)
     })
   }
   
@@ -1355,9 +1355,9 @@ fisichelli <- function(df,
   fut_monthly  <- prep$fut_monthly
   
   if (nrow(fut_monthly) == 0) {
-    stop("fisichelli(): no future climate-scenario rows found in `df` (rows where ",
+    stop("fisichelli_vis(): no future climate-scenario rows found in `df` (rows where ",
          "df[[scenario_col]] != historical_label). See the join-direction note from ",
-         "gam_logistic() troubleshooting -- `df` likely needs to be built starting from ",
+         "gam_logistic_vis() troubleshooting -- `df` likely needs to be built starting from ",
          "the full historical+future climate series, not from the visitation table.")
   }
   
@@ -1386,11 +1386,11 @@ fisichelli <- function(df,
   })
   
   if (all(is.na(monthly_climatology$mean_temp))) {
-    stop("fisichelli(): `temp_var` ('", temp_var, "') is NA for every historical month -- ",
+    stop("fisichelli_vis(): `temp_var` ('", temp_var, "') is NA for every historical month -- ",
          "check that column in `df` before calling.")
   }
   if (all(is.na(monthly_climatology$mean_visitors))) {
-    stop("fisichelli(): `visitor_col` ('", visitor_col, "') is NA for every historical month -- ",
+    stop("fisichelli_vis(): `visitor_col` ('", visitor_col, "') is NA for every historical month -- ",
          "check that column in `df` before calling.")
   }
   
@@ -1515,7 +1515,7 @@ fisichelli <- function(df,
   })
 
   if (nrow(annual_by_scenario) == 0) {
-    stop("fisichelli(): every future year had fewer than 12 months of data per scenario ",
+    stop("fisichelli_vis(): every future year had fewer than 12 months of data per scenario ",
          "after aggregation, so none survived the complete-year filter -- check `df` for ",
          "gaps in the future climate rows (e.g. a truncated final year, or group_cols not ",
          "uniquely identifying each scenario trajectory).")
@@ -1565,11 +1565,11 @@ fisichelli <- function(df,
 # ============================================================================
 
 visitation_methods <- list(
-  linear_trend       = linear_trend,
-  annual_growth_rate = annual_growth_rate,
-  gam_logistic       = gam_logistic,
-  arima_climate      = arima_climate,
-  fisichelli         = fisichelli
+  linear_trend       = linear_trend_vis,
+  annual_growth_rate = annual_growth_rate_vis,
+  gam_logistic       = gam_logistic_vis,
+  arima_climate      = arima_climate_vis,
+  fisichelli         = fisichelli_vis
   # Add future methods here, e.g.:
   # prophet_climate = prophet_climate
 )
@@ -1581,23 +1581,23 @@ visitation_methods <- list(
 #' monthly `df` and return the same `$result`, `$annual` and `$monthly` tables,
 #' each with `visitors_low`, `visitors_mid`, `visitors_high` and `source`, so
 #' they can be swapped. The other arguments differ:
-#' [fisichelli()] takes `temp_var` (one column) instead of `climate_vars`, and
-#' [annual_growth_rate()] takes `growth_rate_mid` and no climate argument.
+#' [fisichelli_vis()] takes `temp_var` (one column) instead of `climate_vars`, and
+#' [annual_growth_rate_vis()] takes `growth_rate_mid` and no climate argument.
 #'
 #' @details
 #' These methods have not been checked against live data yet (playground PR
 #' #165 asks for that review).
 #'
-#' @param df Data frame. One monthly time series; see [gam_logistic()].
+#' @param df Data frame. One monthly time series; see [gam_logistic_vis()].
 #'   Required.
 #' @param ... Arguments for the chosen method.
 #' @param method String. The method to use.
-#'   * `"linear_trend"`: [linear_trend()], a linear extrapolation.
-#'   * `"annual_growth_rate"`: [annual_growth_rate()], a fixed compounding rate.
-#'   * `"gam_logistic"`: [gam_logistic()], a logistic population cap and a
+#'   * `"linear_trend"`: [linear_trend_vis()], a linear extrapolation.
+#'   * `"annual_growth_rate"`: [annual_growth_rate_vis()], a fixed compounding rate.
+#'   * `"gam_logistic"`: [gam_logistic_vis()], a logistic population cap and a
 #'     climate GAM.
-#'   * `"arima_climate"`: [arima_climate()], an ARIMA forecast.
-#'   * `"fisichelli"`: [fisichelli()], a monthly temperature response with
+#'   * `"arima_climate"`: [arima_climate_vis()], an ARIMA forecast.
+#'   * `"fisichelli"`: [fisichelli_vis()], a monthly temperature response with
 #'     capacity ceilings.
 #'
 #'   Default: `"gam_logistic"`.

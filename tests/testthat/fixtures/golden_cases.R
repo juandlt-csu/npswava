@@ -370,15 +370,6 @@ pr165_keep_projection <- function(x) {
   }
   x
 }
-pr165_keep_profile <- function(x) {
-  plot <- x$profile_plot
-  x$profile_plot <- list(
-    data = plot$data,
-    labels = plot$labels[c("title", "subtitle", "x", "y")],
-    layers = vapply(plot$layers, function(l) class(l$geom)[1], character(1))
-  )
-  x
-}
 pr165_projection_case <- function(id, ...) {
   list(id = paste0("project_visitation_", id), fun = "project_visitation",
        baseline = "pr165", keep = pr165_keep_projection,
@@ -415,10 +406,6 @@ golden_cases <- c(golden_cases, list(
   list(id = "extract_mainstem_path", fun = "extract_mainstem_path",
        baseline = "pr165",
        args = list(flowlines = pr165_flowlines, dem = pr165_dem)),
-  list(id = "extract_stream_profile", fun = "extract_stream_profile",
-       baseline = "pr165", keep = pr165_keep_profile,
-       args = list(flowlines = pr165_flowlines, dem = pr165_dem,
-                   sample_dist = 25)),
   list(id = "delineate_streamlines", fun = "delineate_streamlines",
        baseline = "pr165", needs = "whitebox",
        args = list(dem = pr165_dem, output_dir = tempfile("golden_streams"),

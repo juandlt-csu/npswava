@@ -67,43 +67,6 @@ test_that("stitch_path_edges() joins edges and warns about a gap", {
   expect_no_warning(stitch_path_edges(gap, c(0, 0), tol = 6))
 })
 
-test_that("extract_stream_profile() measures distance, elevation and slope from the headwater", {
-  dem <- synthetic_dem()
-  out <- extract_stream_profile(synthetic_flowlines(), dem, sample_dist = 50)
-  expect_named(out, c("nodes", "mainstem_flowline", "profile_plot"))
-  expect_s3_class(out$profile_plot, "ggplot")
-  expect_s3_class(out$nodes, "sf")
-  nodes <- out$nodes
-  expect_equal(nodes$node_id, seq_len(nrow(nodes)))
-  expect_equal(nodes$cum_dist_m[1], 0)
-  expect_false(is.unsorted(nodes$cum_dist_m))
-  expect_gt(nodes$elevation_m[1], nodes$elevation_m[nrow(nodes)])
-  expect_equal(nodes$elevation_m, terra::extract(dem, terra::vect(nodes))[[2]])
-  n <- nrow(nodes)
-  expect_equal(nodes$dz[-n], nodes$elevation_m[-n] - nodes$elevation_m[-1])
-  expect_equal(nodes$dx[-n], diff(nodes$cum_dist_m))
-  expect_equal(nodes$slope_m_per_m, nodes$dz / nodes$dx)
-  expect_equal(nodes$slope_pct, nodes$slope_m_per_m * 100)
-  expect_true(is.na(nodes$slope_pct[n]))
-})
-
-test_that("extract_stream_profile() samples at the spacing it is given", {
-  coarse <- extract_stream_profile(synthetic_flowlines(), synthetic_dem(),
-                                   sample_dist = 100)
-  fine <- extract_stream_profile(synthetic_flowlines(), synthetic_dem(),
-                                 sample_dist = 20)
-  expect_gt(nrow(fine$nodes), nrow(coarse$nodes))
-  expect_equal(nrow(coarse$nodes), round((sqrt(300^2 + 450^2) + 400) / 100))
-})
-
-test_that("extract_stream_profile() stops on a channel shorter than min_reach_length", {
-  expect_error(
-    extract_stream_profile(synthetic_flowlines(), synthetic_dem(),
-                           min_reach_length = 5000),
-    "shorter than min_reach_length"
-  )
-})
-
 test_that("delineate_streamlines() stops without a DEM to work from", {
   expect_error(delineate_streamlines(output_dir = tempfile("streams")),
                "No 'dem' provided")

@@ -58,8 +58,8 @@ units, used for flow processing to avoid edge effects. Default: \code{500}.}
 
 \item{mainline_only}{Logical. Which lines are returned.
 \itemize{
-\item \code{TRUE}: only the main channel, from \code{\link[=extract_mainstem_path]{extract_mainstem_path()}}, with
-\code{segment_id} and \code{length_m} columns.
+\item \code{TRUE}: only the main channel, the longest connected
+headwater-to-outlet path, with \code{segment_id} and \code{length_m} columns.
 \item \code{FALSE}: the whole network.
 }
 
@@ -137,8 +137,4 @@ streams <- delineate_streamlines(dem, output_dir = tempfile("streams"),
                                  threshold = 200)
 streams
 \dontshow{\}) # examplesIf}
-}
-\seealso{
-\code{\link[=extract_mainstem_path]{extract_mainstem_path()}} for the main channel, and
-\code{\link[=extract_stream_profile]{extract_stream_profile()}} for its longitudinal profile.
 }

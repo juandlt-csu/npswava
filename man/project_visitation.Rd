@@ -7,19 +7,19 @@
 project_visitation(df, ..., method = "gam_logistic")
 }
 \arguments{
-\item{df}{Data frame. One monthly time series; see \code{\link[=gam_logistic]{gam_logistic()}}.
+\item{df}{Data frame. One monthly time series; see \code{\link[=gam_logistic_vis]{gam_logistic_vis()}}.
 Required.}
 
 \item{...}{Arguments for the chosen method.}
 
 \item{method}{String. The method to use.
 \itemize{
-\item \code{"linear_trend"}: \code{\link[=linear_trend]{linear_trend()}}, a linear extrapolation.
-\item \code{"annual_growth_rate"}: \code{\link[=annual_growth_rate]{annual_growth_rate()}}, a fixed compounding rate.
-\item \code{"gam_logistic"}: \code{\link[=gam_logistic]{gam_logistic()}}, a logistic population cap and a
+\item \code{"linear_trend"}: \code{\link[=linear_trend_vis]{linear_trend_vis()}}, a linear extrapolation.
+\item \code{"annual_growth_rate"}: \code{\link[=annual_growth_rate_vis]{annual_growth_rate_vis()}}, a fixed compounding rate.
+\item \code{"gam_logistic"}: \code{\link[=gam_logistic_vis]{gam_logistic_vis()}}, a logistic population cap and a
 climate GAM.
-\item \code{"arima_climate"}: \code{\link[=arima_climate]{arima_climate()}}, an ARIMA forecast.
-\item \code{"fisichelli"}: \code{\link[=fisichelli]{fisichelli()}}, a monthly temperature response with
+\item \code{"arima_climate"}: \code{\link[=arima_climate_vis]{arima_climate_vis()}}, an ARIMA forecast.
+\item \code{"fisichelli"}: \code{\link[=fisichelli_vis]{fisichelli_vis()}}, a monthly temperature response with
 capacity ceilings.
 }
 
@@ -33,8 +33,8 @@ Calls one of the visitation projection methods by name. They take the same
 monthly \code{df} and return the same \verb{$result}, \verb{$annual} and \verb{$monthly} tables,
 each with \code{visitors_low}, \code{visitors_mid}, \code{visitors_high} and \code{source}, so
 they can be swapped. The other arguments differ:
-\code{\link[=fisichelli]{fisichelli()}} takes \code{temp_var} (one column) instead of \code{climate_vars}, and
-\code{\link[=annual_growth_rate]{annual_growth_rate()}} takes \code{growth_rate_mid} and no climate argument.
+\code{\link[=fisichelli_vis]{fisichelli_vis()}} takes \code{temp_var} (one column) instead of \code{climate_vars}, and
+\code{\link[=annual_growth_rate_vis]{annual_growth_rate_vis()}} takes \code{growth_rate_mid} and no climate argument.
 }
 \details{
 These methods have not been checked against live data yet (playground PR

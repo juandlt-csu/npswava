@@ -36,8 +36,8 @@
 #' @param aoi_buffer_dist Number. The buffer around `aoi`, in the DEM's CRS
 #'   units, used for flow processing to avoid edge effects. Default: `500`.
 #' @param mainline_only Logical. Which lines are returned.
-#'   * `TRUE`: only the main channel, from [extract_mainstem_path()], with
-#'     `segment_id` and `length_m` columns.
+#'   * `TRUE`: only the main channel, the longest connected
+#'     headwater-to-outlet path, with `segment_id` and `length_m` columns.
 #'   * `FALSE`: the whole network.
 #'
 #'   Default: `FALSE`.
@@ -77,8 +77,6 @@
 #'
 #' @return An sf object of stream lines in `crs_out`.
 #' @export
-#' @seealso [extract_mainstem_path()] for the main channel, and
-#'   [extract_stream_profile()] for its longitudinal profile.
 #' @examplesIf whitebox::check_whitebox_binary()
 #' # A valley running south, falling 1 m every 10 m
 #' dem <- terra::rast(xmin = 0, xmax = 1000, ymin = 0, ymax = 1000,

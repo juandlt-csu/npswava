@@ -17,9 +17,9 @@ This package was called `wavadeepdive` until November 2026.
 | `get_rockd()`, `get_rockd_aoi()`, `get_formation_info()`, `get_surficial_geology()`, `aquifer_volume()` | Geology (Macrostrat, USGS) and aquifer storage |
 | `get_noaa()`, `get_snotel()`, `get_climate_historic()`, `get_climate_future()`, `select_cfs_deep_dive()` | Weather stations, GridMET and MACA climate, and climate future selection |
 | `calc_snow_drought_season()` | Daily snow drought status across the cool season |
-| `delineate_streamlines()`, `extract_mainstem_path()`, `extract_stream_profile()` | Stream networks from a DEM (needs WhiteboxTools), the main channel, and its longitudinal profile |
+| `delineate_streamlines()` | Stream networks from a DEM (needs WhiteboxTools), or only the main channel |
 | `get_overnight_stays()`, `get_buildings()` | Park visitor use and buildings |
-| `project_visitation()`, `linear_trend()`, `annual_growth_rate()`, `gam_logistic()`, `arima_climate()`, `fisichelli()` | Future park visitation, with a choice of methods |
+| `project_visitation()`, `linear_trend_vis()`, `annual_growth_rate_vis()`, `gam_logistic_vis()`, `arima_climate_vis()`, `fisichelli_vis()` | Future park visitation, with a choice of methods |
 | `calc_monthly_proportions()` | Monthly climatology and each month's share of the annual total |
 | `make_ym()`, `calc_water_year()` | Date helpers |
 
@@ -37,7 +37,7 @@ Some functions read from the shared WaVA data folder, which is not part of this
 repository. See `npswavacore::wava_data_path()` for how that folder is found.
 
 `delineate_streamlines()` needs the WhiteboxTools binary
-(`whitebox::install_whitebox()`). `arima_climate()` needs the `forecast` package,
+(`whitebox::install_whitebox()`). `arima_climate_vis()` needs the `forecast` package,
 which isn't installed with `npswava`.
 
 ## AI Use Disclosure

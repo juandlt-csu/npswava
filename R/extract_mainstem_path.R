@@ -32,9 +32,9 @@
 #' @return A list with `mainstem_line` (an sfc with one LINESTRING, in the CRS
 #'   of `dem`, running from headwater to outlet) and `length_m` (its length as
 #'   a plain number).
-#' @export
-#' @seealso [extract_stream_profile()] for the elevation profile along this
-#'   path, and [delineate_streamlines()] for the network.
+#' @seealso [delineate_streamlines()], which calls this when
+#'   `mainline_only = TRUE`. Internal: not exported.
+#' @noRd
 #' @examples
 #' dem <- terra::rast(xmin = 0, xmax = 1000, ymin = 0, ymax = 1000,
 #'                    resolution = 10, crs = "EPSG:5070")
